@@ -17,6 +17,11 @@
   time.timeZone = "America/New_York";
   i18n.defaultLocale = "en_US.UTF-8";
 
+  catppuccin = {
+    enable = true;
+    autoEnable = false;
+  };
+
   programs.fish.enable = true;
   programs.neovim = {
     enable = true;
