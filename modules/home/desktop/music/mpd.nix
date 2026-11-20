@@ -28,11 +28,12 @@ in
 
     services.mpdris2 = {
       enable = true;
-      notifications = true;
+      settings.Bling = {
+        notify = true;
 
-      # Set multimediaKeys to false to prevent mpd from hijacking and blocking the signal from going
-      # to anyone else
-      multimediaKeys = false;
+        # Keep mpDris2 from capturing multimedia keys so other applications can receive them.
+        mmkeys = false;
+      };
     };
   };
 }
