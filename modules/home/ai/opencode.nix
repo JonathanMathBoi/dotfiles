@@ -16,8 +16,9 @@ in
       enable = true;
       enableMcpIntegration = cfg.mcp.enable;
 
-      settings = {
-        theme = "catppuccin-macchiato";
+      cli.theme = {
+        name = "catppuccin-macchiato";
+        mode = "dark";
       };
 
       # TODO: Declaritive API config
