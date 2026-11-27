@@ -58,6 +58,6 @@ in
 
     # Disable Nix/Home Manager managed catppuccin theme for ghostty
     # since I don't love the purple background
-    catppuccin.alacritty.enable = false;
+    catppuccin.ghostty.enable = false;
   };
 }
