@@ -1,4 +1,10 @@
-{ config, lib, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 
 with lib;
 let
@@ -9,6 +15,7 @@ in
     programs.ghostty = {
       enable = true;
       enableFishIntegration = true;
+      package = inputs.ghostty.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
       settings = {
         font-family = "JetBrainsMono Nerd Font";

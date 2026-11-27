@@ -1,6 +1,7 @@
 {
   pkgs,
   config,
+  inputs,
   lib,
   ...
 }:
@@ -77,6 +78,6 @@
 
   # To make ghostty pleasant on headless
   environment.systemPackages = [
-    pkgs.ghostty.terminfo
+    inputs.ghostty.packages.${pkgs.stdenv.hostPlatform.system}.default.terminfo
   ];
 }

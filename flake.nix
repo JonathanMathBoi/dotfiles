@@ -29,6 +29,11 @@
     };
     hyprland.url = "github:hyprwm/Hyprland";
     nixpkgs-xr.url = "github:nix-community/nixpkgs-xr";
+    # FIXME: Using Ghostty 1.3.1 because 1.4.0 broke native alpha-blending
+    ghostty = {
+      url = "github:ghostty-org/ghostty/v1.3.1";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
