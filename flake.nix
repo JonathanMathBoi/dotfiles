@@ -65,17 +65,6 @@
       formatter.${system} = treefmtEval.config.build.wrapper;
       checks.${system}.formatting = treefmtEval.config.build.check self;
 
-      homeConfigurations."jonathan@portable" = home-manager.lib.homeManagerConfiguration {
-        inherit pkgs;
-        extraSpecialArgs = { inherit inputs; };
-        modules = [
-          ./profiles/portable.nix
-          catppuccin.homeModules.catppuccin
-        ];
-      };
-
-      packages.x86_64-linux.iso = self.nixosConfigurations.iso.config.system.build.isoImage;
-
       packages.x86_64-linux.lily58 = import ./keyboards/lily58 { inherit pkgs zmk-nix system; };
       packages.x86_64-linux.v1-ultra = import ./keyboards/v1_ultra {
         inherit pkgs;
@@ -84,26 +73,6 @@
       };
 
       nixosConfigurations = {
-        iso = nixpkgs.lib.nixosSystem {
-          specialArgs = { inherit inputs; };
-          modules = [
-            ./hosts/iso/configuration.nix
-            catppuccin.nixosModules.catppuccin
-            home-manager.nixosModules.home-manager
-            {
-              home-manager.useGlobalPkgs = true;
-              home-manager.useUserPackages = true;
-              home-manager.extraSpecialArgs = { inherit inputs; };
-              home-manager.users.jonathan = {
-                imports = [
-                  ./hosts/iso/home.nix
-                  catppuccin.homeModules.catppuccin
-                ];
-              };
-            }
-          ];
-        };
-
         forest = nixpkgs.lib.nixosSystem {
           specialArgs = { inherit inputs; };
           modules = [
