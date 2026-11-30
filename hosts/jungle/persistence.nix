@@ -16,6 +16,8 @@
       "/var/lib/nixos"
       "/var/lib/tailscale"
       "/var/lib/acme"
+      # TODO: Add backups for Forgejo repositories, database, and attachments.
+      "/var/lib/forgejo"
       "/var/lib/samba"
       "/var/lib/nut"
       "/var/log/samba"
