@@ -38,6 +38,7 @@
   # HACK: Clean up Calibre installation into home manager module
   home.packages = with pkgs; [
     calibre
+    moonlight-qt
     openssl
   ];
 

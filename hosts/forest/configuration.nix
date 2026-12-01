@@ -62,6 +62,18 @@
     ];
   };
 
+  services.sunshine = {
+    enable = true;
+    autoStart = false;
+    capSysAdmin = false;
+    openFirewall = true;
+
+    settings = {
+      capture = "wlr";
+      output_name = "SUNSHINE";
+    };
+  };
+
   hardware.enableRedistributableFirmware = true;
 
   environment.systemPackages = with pkgs; [

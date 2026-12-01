@@ -13,4 +13,30 @@ hl.monitor({
   scale = 1,
 })
 
+local streamOutput = 'SUNSHINE'
+
+hl.monitor({
+  output = streamOutput,
+  mode = '1920x1200@60',
+  position = '6000x0',
+  scale = 1,
+})
+
+hl.workspace_rule({
+  workspace = 'name:stream',
+  monitor = streamOutput,
+  default = true,
+  persistent = true,
+})
+
+hl.on('hyprland.start', function()
+  hl.exec_cmd('hyprctl output create headless ' .. streamOutput)
+end)
+
+hl.on('monitor.added', function(monitor)
+  if monitor.name == streamOutput then
+    hl.exec_cmd('systemctl --user start sunshine.service')
+  end
+end)
+
 require('layouts.dwindle')
