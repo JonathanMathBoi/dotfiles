@@ -13,6 +13,7 @@
       extraDomainNames = [
         "mk.hyrulelabs.com"
         "plex.hyrulelabs.com"
+        "git.hyrulelabs.com"
       ];
       dnsProvider = "cloudflare";
       credentialFiles = {
@@ -53,6 +54,18 @@
           proxyPass = "http://127.0.0.1:32400";
           proxyWebsockets = true;
         };
+      };
+
+      "git.hyrulelabs.com" = {
+        forceSSL = true;
+        useACMEHost = "hyrulelabs.com";
+        extraConfig = ''
+          allow 100.64.0.0/10;
+          allow fd7a:115c:a1e0::/48;
+          deny all;
+        '';
+        locations."/".proxyPass = "http://127.0.0.1:3000";
+        locations."/".proxyWebsockets = true;
       };
     };
   };

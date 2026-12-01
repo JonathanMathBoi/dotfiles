@@ -12,6 +12,7 @@
     ./users.nix
     ./samba.nix
     ./plex.nix
+    ./forgejo.nix
     ./headless-laptop.nix
     ./nut.nix
     ./nginx.nix
