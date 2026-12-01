@@ -7,6 +7,7 @@ in
 {
   imports = [
     ./discord.nix
+    ./moonlight.nix
     ./xournalpp.nix
     ./zmk-studio.nix
   ];
