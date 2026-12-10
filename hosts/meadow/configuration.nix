@@ -12,6 +12,7 @@
     ../../modules/system/pipewire.nix
     ../../modules/system/bluetooth.nix
     ../../modules/system/hyprland.nix
+    ../../modules/system/xdg-portal.nix
     ../../modules/system/greetd.nix
     ../../modules/system/tailscale.nix
 

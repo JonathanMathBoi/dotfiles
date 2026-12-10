@@ -24,6 +24,7 @@
     ../../modules/system/pipewire.nix
     ../../modules/system/bluetooth.nix
     ../../modules/system/hyprland.nix
+    ../../modules/system/xdg-portal.nix
     ../../modules/system/greetd.nix
     ../../modules/system/steam.nix
     ../../modules/system/alvr.nix
