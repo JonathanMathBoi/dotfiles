@@ -8,9 +8,11 @@ in
 {
   imports = [
     ./hyprland.nix
-    ./theme.nix
+    ./appearance.nix
     ./cursor.nix
+    ./gtk.nix
     ./hyprpaper.nix
+    ./qt.nix
 
     ./idle
     ./lock
