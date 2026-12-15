@@ -15,6 +15,7 @@
     ./hardware-configuration.nix
     ../../modules/system/initrd-ssh-unlock.nix
     ./intel-a750.nix
+    ./streaming.nix
     ./ollama.nix
     ../../modules/system/systemd-boot.nix
     ../../modules/system/common.nix

@@ -1,0 +1,39 @@
+{ pkgs, ... }:
+
+{
+  hardware.display = {
+    edid.modelines.headless60 = "154.00 1920 1960 1976 2080 1200 1203 1209 1235 +hsync -vsync";
+    outputs."HDMI-A-5" = {
+      edid = "headless60.bin";
+      mode = "1920x1200@60e";
+    };
+  };
+
+  services.sunshine = {
+    enable = true;
+    autoStart = false;
+    capSysAdmin = true;
+    openFirewall = false;
+    settings = {
+      capture = "kms";
+      encoder = "vaapi";
+      adapter_name = "/dev/dri/renderD129";
+    };
+    applications.apps = [
+      {
+        name = "Steam Big Picture";
+        "auto-detach" = "true";
+      }
+    ];
+  };
+
+  systemd.services.gamescope-stream = {
+    wantedBy = [ ];
+    serviceConfig = {
+      User = "jonathan";
+      PAMName = "login";
+      TTYPath = "/dev/tty7";
+      ExecStart = "${pkgs.gamescope}/bin/gamescope --backend drm -O HDMI-A-5 -W 1920 -H 1200 -r 60 --prefer-vk-device 8086:56a1 --force-composition -e -- ${pkgs.steam}/bin/steam -gamepadui";
+    };
+  };
+}
