@@ -34,6 +34,8 @@
       PAMName = "login";
       TTYPath = "/dev/tty7";
       ExecStart = "${pkgs.gamescope}/bin/gamescope --backend drm -O HDMI-A-5 -W 1920 -H 1200 -r 60 --prefer-vk-device 8086:56a1 --force-composition -e -- ${pkgs.steam}/bin/steam -gamepadui";
+      ExecStartPre = "+${pkgs.kbd}/bin/chvt 7";
+      ExecStopPost = "+${pkgs.kbd}/bin/chvt 1";
     };
   };
 }
