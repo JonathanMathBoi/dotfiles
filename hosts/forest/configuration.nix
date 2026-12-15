@@ -25,10 +25,6 @@
     ../../modules/system/libvirtd.nix
     ../../modules/system/pipewire.nix
     ../../modules/system/bluetooth.nix
-    ../../modules/system/hyprland.nix
-    ../../modules/system/qt.nix
-    ../../modules/system/xdg-portal.nix
-    ../../modules/system/greetd.nix
     ../../modules/system/steam.nix
     ../../modules/system/wivrn.nix
     ../../modules/system/tailscale.nix
@@ -37,6 +33,11 @@
 
     ../../keyboards/v1_ultra/udev-rules.nix
   ];
+
+  specialisation.graphical.configuration = {
+    imports = [ ./graphical.nix ];
+    home-manager.users.jonathan.imports = [ ./graphical-home.nix ];
+  };
 
   # Use latest kernel.
   boot.kernelPackages = pkgs.linuxPackages_latest;
