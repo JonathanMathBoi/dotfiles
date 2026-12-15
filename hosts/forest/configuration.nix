@@ -13,6 +13,7 @@
     ./disko.nix
     ./persistence.nix
     ./hardware-configuration.nix
+    ../../modules/system/initrd-ssh-unlock.nix
     ./intel-a750.nix
     ./ollama.nix
     ../../modules/system/systemd-boot.nix
@@ -40,6 +41,9 @@
 
   # Use latest kernel.
   boot.kernelPackages = pkgs.linuxPackages_latest;
+
+  # Wired Ethernet for initrd SSH unlock.
+  boot.initrd.availableKernelModules = [ "r8169" ];
 
   networking.hostName = "forest";
 
