@@ -1,6 +1,4 @@
 {
-  config,
-  lib,
   pkgs,
   ...
 }:
@@ -17,6 +15,7 @@
     ./nut.nix
     ./nginx.nix
     ./hardware-configuration.nix
+    ../../modules/system/initrd-ssh-unlock.nix
     ../../modules/system/systemd-boot.nix
     ../../modules/system/common.nix
     ../../modules/system/networkmanager.nix
@@ -28,21 +27,6 @@
   networking.hostName = "jungle";
 
   boot.kernelPackages = pkgs.linuxPackages_latest;
-
-  # Allows LUKS password to be entered over ssh
-  boot.initrd.network = {
-    enable = true;
-    ssh = {
-      enable = true;
-      port = 2222;
-      authorizedKeys = config.users.users.jonathan.openssh.authorizedKeys.keys;
-      hostKeys = [ "/etc/ssh/ssh_host_ed25519_key" ];
-    };
-  };
-
-  boot.initrd.secrets = {
-    "/etc/ssh/ssh_host_ed25519_key" = lib.mkForce "/persist/etc/ssh/ssh_host_ed25519_key";
-  };
 
   # Ethernet driver for ssh durring boot
   boot.initrd.availableKernelModules = [ "e1000e" ];

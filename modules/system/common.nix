@@ -6,6 +6,41 @@
   ...
 }:
 
+let
+  wakeTargets = {
+    forest = "04:7c:16:59:a8:f7";
+  };
+  wakeTargetCases = lib.concatStringsSep "\n" (
+    lib.mapAttrsToList (name: mac: ''
+      ${lib.escapeShellArg name})
+        exec wakeonlan ${lib.escapeShellArg mac}
+        ;;
+    '') wakeTargets
+  );
+  wakeTargetNames = lib.concatStringsSep ", " (lib.attrNames wakeTargets);
+  wakeCommand = pkgs.writeShellApplication {
+    name = "wake";
+    runtimeInputs = [ pkgs.wakeonlan ];
+    text = ''
+      if [[ $# -ne 1 ]]; then
+        printf 'Usage: wake <host>\nKnown targets: %s\n' ${lib.escapeShellArg wakeTargetNames} >&2
+        exit 2
+      fi
+
+      case "$1" in
+        --list)
+          printf '%s\n' ${lib.escapeShellArg wakeTargetNames}
+          ;;
+        ${wakeTargetCases}
+        *)
+          printf 'Unknown wake target: %s\nKnown targets: %s\n' \
+            "$1" ${lib.escapeShellArg wakeTargetNames} >&2
+          exit 2
+          ;;
+      esac
+    '';
+  };
+in
 {
   imports = [
     ./nix-settings.nix
@@ -79,5 +114,6 @@
   # To make ghostty pleasant on headless
   environment.systemPackages = [
     inputs.ghostty.packages.${pkgs.stdenv.hostPlatform.system}.default.terminfo
+    wakeCommand
   ];
 }

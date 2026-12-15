@@ -13,6 +13,7 @@
     ./disko.nix
     ./persistence.nix
     ./hardware-configuration.nix
+    ../../modules/system/initrd-ssh-unlock.nix
     ./intel-a750.nix
     ./ollama.nix
     ../../modules/system/systemd-boot.nix
@@ -24,12 +25,7 @@
     ../../modules/system/libvirtd.nix
     ../../modules/system/pipewire.nix
     ../../modules/system/bluetooth.nix
-    ../../modules/system/hyprland.nix
-    ../../modules/system/qt.nix
-    ../../modules/system/xdg-portal.nix
-    ../../modules/system/greetd.nix
     ../../modules/system/steam.nix
-    ../../modules/system/alvr.nix
     ../../modules/system/wivrn.nix
     ../../modules/system/tailscale.nix
 
@@ -38,8 +34,25 @@
     ../../keyboards/v1_ultra/udev-rules.nix
   ];
 
+  specialisation.graphical.configuration = {
+    imports = [ ./graphical.nix ];
+    home-manager.users.jonathan.imports = [ ./graphical-home.nix ];
+  };
+
   # Use latest kernel.
   boot.kernelPackages = pkgs.linuxPackages_latest;
+
+  # Wired Ethernet for initrd SSH unlock.
+  boot.initrd.availableKernelModules = [ "r8169" ];
+  boot.initrd.systemd.network.networks."10-enp8s0" = {
+    enable = true;
+    matchConfig.Name = "enp8s0";
+    DHCP = "ipv4";
+  };
+  networking.interfaces.enp8s0.wakeOnLan = {
+    enable = true;
+    policy = [ "magic" ];
+  };
 
   networking.hostName = "forest";
 
