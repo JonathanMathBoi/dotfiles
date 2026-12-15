@@ -29,6 +29,10 @@
 
   systemd.services.gamescope-stream = {
     wantedBy = [ ];
+    environment = {
+      DRI_PRIME = "pci-0000_03_00_0";
+      MESA_VK_DEVICE_SELECT = "8086:56a1!";
+    };
     serviceConfig = {
       User = "jonathan";
       PAMName = "login";
