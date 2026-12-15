@@ -44,6 +44,11 @@
 
   # Wired Ethernet for initrd SSH unlock.
   boot.initrd.availableKernelModules = [ "r8169" ];
+  boot.initrd.systemd.network.networks."10-enp8s0" = {
+    enable = true;
+    matchConfig.Name = "enp8s0";
+    DHCP = "ipv4";
+  };
 
   networking.hostName = "forest";
 
