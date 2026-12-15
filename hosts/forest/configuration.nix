@@ -49,6 +49,10 @@
     matchConfig.Name = "enp8s0";
     DHCP = "ipv4";
   };
+  networking.interfaces.enp8s0.wakeOnLan = {
+    enable = true;
+    policy = [ "magic" ];
+  };
 
   networking.hostName = "forest";
 

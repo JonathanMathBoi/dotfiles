@@ -79,5 +79,6 @@
   # To make ghostty pleasant on headless
   environment.systemPackages = [
     inputs.ghostty.packages.${pkgs.stdenv.hostPlatform.system}.default.terminfo
+    pkgs.wakeonlan
   ];
 }
