@@ -30,7 +30,6 @@
     ../../modules/system/xdg-portal.nix
     ../../modules/system/greetd.nix
     ../../modules/system/steam.nix
-    ../../modules/system/alvr.nix
     ../../modules/system/wivrn.nix
     ../../modules/system/tailscale.nix
 
