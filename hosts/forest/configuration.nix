@@ -4,7 +4,6 @@
 
 {
   config,
-  lib,
   pkgs,
   ...
 }:
@@ -14,6 +13,8 @@
     ./disko.nix
     ./persistence.nix
     ./hardware-configuration.nix
+    ./intel-a750.nix
+    ./ollama.nix
     ../../modules/system/systemd-boot.nix
     ../../modules/system/common.nix
     ../../modules/system/networkmanager.nix
@@ -47,50 +48,9 @@
     trustedInterfaces = [ "wlo1" ];
   };
 
-  boot.kernelParams = [
-    # Force i915 driver for A750 for VR compat
-    "xe.force_probe=!5690"
-    "i915.force_probe=5690"
-    "i915.enable_guc=3"
-  ];
-
-  hardware.graphics = {
-    enable = true;
-    enable32Bit = true;
-    extraPackages = with pkgs; [
-      vpl-gpu-rt
-      intel-media-driver
-      intel-compute-runtime
-    ];
-  };
-
   hardware.enableRedistributableFirmware = true;
 
-  environment.systemPackages = with pkgs; [
-    intel-gpu-tools
-    clinfo
-  ];
-
-  services.ollama = {
-    enable = true;
-    package = pkgs.ollama-vulkan;
-    user = "ollama";
-    group = "ollama";
-  };
-
-  environment.variables = {
-    ONEAPI_DEVICE_SELECTOR = "level_zero:0";
-  };
-
-  # The ollama NixOS module defaults DynamicUser to true, which conflicts with
-  # /var/lib/ollama being a separate subvolume mount point.
-  # mkForce is used here to override the default and allow the service to manage
-  # its data on the pre-existing subvolume.
-  systemd.services.ollama.serviceConfig.DynamicUser = lib.mkForce false;
-
   systemd.tmpfiles.rules = [
-    "d /var/lib/ollama 0750 ollama ollama - -"
-    "d /var/lib/ollama/models 0750 ollama ollama - -"
     "d /home/jonathan/.local/share/Steam 0755 jonathan users - -"
   ];
 
