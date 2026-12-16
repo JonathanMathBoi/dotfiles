@@ -23,9 +23,32 @@
       {
         name = "Steam Big Picture";
         "auto-detach" = "true";
+        prep-cmd = [
+          {
+            do = "sudo /run/current-system/sw/bin/systemctl start gamescope-stream";
+            undo = "sudo /run/current-system/sw/bin/systemctl stop gamescope-stream";
+          }
+        ];
       }
     ];
   };
+
+  # HACK: Needed for Sunshine to start and stop the gamescope stream itself
+  security.sudo.extraRules = [
+    {
+      users = [ "jonathan" ];
+      commands = [
+        {
+          command = "/run/current-system/sw/bin/systemctl start gamescope-stream";
+          options = [ "NOPASSWD" ];
+        }
+        {
+          command = "/run/current-system/sw/bin/systemctl stop gamescope-stream";
+          options = [ "NOPASSWD" ];
+        }
+      ];
+    }
+  ];
 
   systemd.services.gamescope-stream = {
     wantedBy = [ ];
