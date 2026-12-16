@@ -9,6 +9,7 @@ in
   imports = [
     ./mangohud.nix
     ./prism.nix
+    ./moonlight.nix
   ];
 
   options.dots.desktop.gaming = {
