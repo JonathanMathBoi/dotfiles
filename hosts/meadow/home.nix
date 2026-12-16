@@ -32,6 +32,11 @@
         gimp.enable = true;
         kdenlive.enable = true;
       };
+
+      gaming = {
+        enable = true;
+        moonlight.enable = true;
+      };
     };
   };
 
