@@ -1,6 +1,7 @@
 use std::fs::{File, OpenOptions};
 use std::io::{self, Read, Write};
 use std::mem::{size_of, zeroed};
+use std::os::fd::AsRawFd;
 
 use anyhow::{ensure, Context, Result};
 
@@ -136,11 +137,11 @@ impl UhidEvent {
 /// Safe representation of events read from `/dev/uhid`.
 #[derive(Debug)]
 pub enum KernelEvent {
-    Start { dev_flags: u64 },
+    Start,
     Stop,
     Open,
     Close,
-    Output { rtype: u8, data: Vec<u8> },
+    Output { data: Vec<u8> },
     GetReport { id: u32, rnum: u8, rtype: u8 },
     SetReport {
         id: u32,
@@ -148,7 +149,7 @@ pub enum KernelEvent {
         rtype: u8,
         data: Vec<u8>,
     },
-    Unknown(u32),
+    Unknown,
 }
 
 pub struct UhidDevice {
@@ -247,6 +248,28 @@ impl UhidDevice {
             .context("UHID_SET_REPORT_REPLY failed")
     }
 
+    /// Poll `/dev/uhid` for up to `timeout_ms` milliseconds and read one event if ready.
+    /// Returns `Ok(None)` on timeout.
+    pub fn read_event_timeout(&mut self, timeout_ms: i32) -> io::Result<Option<KernelEvent>> {
+        let mut pfd = libc::pollfd {
+            fd: self.file.as_raw_fd(),
+            events: libc::POLLIN,
+            revents: 0,
+        };
+        let ret = unsafe { libc::poll(&mut pfd, 1, timeout_ms) };
+        if ret < 0 {
+            let err = io::Error::last_os_error();
+            if err.kind() == io::ErrorKind::Interrupted {
+                return Ok(None);
+            }
+            return Err(err);
+        }
+        if ret == 0 {
+            return Ok(None);
+        }
+        self.read_event().map(Some)
+    }
+
     pub fn read_event(&mut self) -> io::Result<KernelEvent> {
         let mut ev = UhidEvent::zeroed(0);
         let n = self.file.read(ev.as_bytes_mut())?;
@@ -260,17 +283,14 @@ impl UhidDevice {
         let event_type = ev.event_type;
         let parsed = unsafe {
             match event_type {
-                UHID_START => KernelEvent::Start {
-                    dev_flags: ev.u.start.dev_flags,
-                },
+                UHID_START => KernelEvent::Start,
                 UHID_STOP => KernelEvent::Stop,
                 UHID_OPEN => KernelEvent::Open,
                 UHID_CLOSE => KernelEvent::Close,
                 UHID_OUTPUT => {
                     let size = (ev.u.output.size as usize).min(UHID_DATA_MAX);
-                    let rtype = ev.u.output.rtype;
                     let data = ev.u.output.data[..size].to_vec();
-                    KernelEvent::Output { rtype, data }
+                    KernelEvent::Output { data }
                 }
                 UHID_GET_REPORT => KernelEvent::GetReport {
                     id: ev.u.get_report.id,
@@ -290,7 +310,7 @@ impl UhidDevice {
                         data,
                     }
                 }
-                other => KernelEvent::Unknown(other),
+                _ => KernelEvent::Unknown,
             }
         };
         Ok(parsed)

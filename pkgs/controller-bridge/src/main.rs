@@ -1,7 +1,7 @@
 #[allow(dead_code)]
 mod hidraw;
+mod host;
 mod protocol;
-#[allow(dead_code)]
 mod uhid;
 
 use std::net::SocketAddr;
@@ -47,9 +47,7 @@ enum Command {
 fn main() -> Result<()> {
     let cli = Cli::parse();
     match cli.command {
-        Command::Host { bind } => {
-            anyhow::bail!("host mode not yet implemented (bind={bind})");
-        }
+        Command::Host { bind } => host::run(bind),
         Command::Client {
             connect,
             device,
