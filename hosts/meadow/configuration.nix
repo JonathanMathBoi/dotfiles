@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 
 {
   imports = [
@@ -23,6 +23,17 @@
   ];
 
   networking.hostName = "meadow";
+
+  environment.systemPackages = [
+    (pkgs.callPackage ../../pkgs/controller-bridge { })
+  ];
+
+  services.udev.extraRules = ''
+    # Allow controller-bridge to access Valve hidraw devices.
+    KERNEL=="hidraw*", KERNELS=="*28DE:*", MODE="0660", GROUP="input", TAG+="uaccess"
+  '';
+
+  users.users.jonathan.extraGroups = [ "input" ];
 
   hardware.sensor.iio.enable = true;
 

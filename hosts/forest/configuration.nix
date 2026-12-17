@@ -43,6 +43,15 @@
   # Use latest kernel.
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
+  environment.systemPackages = [
+    (pkgs.callPackage ../../pkgs/controller-bridge { })
+  ];
+
+  services.udev.extraRules = ''
+    # Allow controller-bridge to create the virtual Steam Controller.
+    KERNEL=="uhid", SUBSYSTEM=="misc", MODE="0660", GROUP="input", TAG+="uaccess"
+  '';
+
   # Wired Ethernet for initrd SSH unlock.
   boot.initrd.availableKernelModules = [ "r8169" ];
   boot.initrd.systemd.network.networks."10-enp8s0" = {
