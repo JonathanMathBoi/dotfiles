@@ -1,4 +1,4 @@
-#[allow(dead_code)]
+mod client;
 mod hidraw;
 mod host;
 mod protocol;
@@ -52,10 +52,6 @@ fn main() -> Result<()> {
             connect,
             device,
             reconnect_ms,
-        } => {
-            anyhow::bail!(
-                "client mode not yet implemented (connect={connect}, device={device:?}, reconnect_ms={reconnect_ms})"
-            );
-        }
+        } => client::run(connect, device, reconnect_ms),
     }
 }

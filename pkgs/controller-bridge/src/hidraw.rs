@@ -334,9 +334,38 @@ pub fn set_report(file: &File, rnum: u8, rtype: u8, data: &[u8]) -> u32 {
     }
 }
 
-/// Read one raw HID input report from `/dev/hidrawX`.
-pub fn read_input_report(file: &mut File, buf: &mut [u8]) -> io::Result<usize> {
-    file.read(buf)
+/// Poll `/dev/hidrawX` for up to `timeout_ms` milliseconds and read one raw HID input report.
+/// Returns `Ok(None)` on timeout, `Ok(Some(0))` on EOF, or `Err` on device disconnect/error.
+pub fn read_input_report_timeout(
+    file: &mut File,
+    buf: &mut [u8],
+    timeout_ms: i32,
+) -> io::Result<Option<usize>> {
+    let mut pfd = libc::pollfd {
+        fd: file.as_raw_fd(),
+        events: libc::POLLIN,
+        revents: 0,
+    };
+    let ret = unsafe { libc::poll(&mut pfd, 1, timeout_ms) };
+    if ret < 0 {
+        let err = io::Error::last_os_error();
+        if err.kind() == io::ErrorKind::Interrupted {
+            return Ok(None);
+        }
+        return Err(err);
+    }
+    if ret == 0 {
+        return Ok(None);
+    }
+    if (pfd.revents & (libc::POLLERR | libc::POLLHUP | libc::POLLNVAL)) != 0
+        && (pfd.revents & libc::POLLIN) == 0
+    {
+        return Err(io::Error::new(
+            io::ErrorKind::BrokenPipe,
+            "hidraw device disconnected",
+        ));
+    }
+    file.read(buf).map(Some)
 }
 
 /// Write one raw HID output report to `/dev/hidrawX`.
