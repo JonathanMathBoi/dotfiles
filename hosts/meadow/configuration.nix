@@ -25,6 +25,25 @@
 
   networking.hostName = "meadow";
 
+  # Keep the ACCENTUM Plus from automatically switching to its lower-quality
+  # headset profile when an application opens an audio input stream.
+  services.pipewire.wireplumber.extraConfig."51-accentum-no-autoswitch" = {
+    "monitor.bluez.rules" = [
+      {
+        matches = [
+          {
+            "device.name" = "bluez_card.80:C3:BA:65:BB:C6";
+          }
+        ];
+        actions = {
+          "update-props" = {
+            "bluetooth.disable-autoswitch" = true;
+          };
+        };
+      }
+    ];
+  };
+
   hardware.sensor.iio.enable = true;
 
   # TODO: Add HRM and custom keyboard layout to mirror Lily58
