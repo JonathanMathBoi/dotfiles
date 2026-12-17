@@ -58,6 +58,10 @@
       treefmtEval = treefmt-nix.lib.evalModule pkgs {
         projectRootFile = "flake.nix";
         programs.nixfmt.enable = true;
+        programs.rustfmt = {
+          enable = true;
+          edition = "2021";
+        };
         programs.stylua.enable = true;
       };
     in
@@ -65,11 +69,14 @@
       formatter.${system} = treefmtEval.config.build.wrapper;
       checks.${system}.formatting = treefmtEval.config.build.check self;
 
-      packages.x86_64-linux.lily58 = import ./keyboards/lily58 { inherit pkgs zmk-nix system; };
-      packages.x86_64-linux.v1-ultra = import ./keyboards/v1_ultra {
-        inherit pkgs;
-        inherit zmk-nix system;
-        lib = pkgs.lib;
+      packages.${system} = {
+        controller-bridge = pkgs.callPackage ./pkgs/controller-bridge { };
+        lily58 = import ./keyboards/lily58 { inherit pkgs zmk-nix system; };
+        v1-ultra = import ./keyboards/v1_ultra {
+          inherit pkgs;
+          inherit zmk-nix system;
+          lib = pkgs.lib;
+        };
       };
 
       nixosConfigurations = {

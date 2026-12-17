@@ -1,0 +1,10 @@
+[package]
+name = "controller-bridge"
+version = "0.1.0"
+edition = "2021"
+description = "Low-latency hidraw -> uhid Steam Controller bridge over TCP"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+libc = "0.2"

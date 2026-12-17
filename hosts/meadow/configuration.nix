@@ -4,6 +4,7 @@
   imports = [
     ./persistence.nix
     ./framework-12
+    ./controller-bridge.nix
     ../../modules/system/systemd-boot.nix
     ../../modules/system/common.nix
     ../../modules/system/networkmanager.nix

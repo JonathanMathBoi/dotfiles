@@ -18,6 +18,7 @@
       capture = "kms";
       encoder = "vaapi";
       adapter_name = "/dev/dri/renderD129";
+      controller = "disabled";
     };
     applications.apps = [
       {
