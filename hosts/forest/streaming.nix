@@ -1,24 +1,5 @@
 { pkgs, ... }:
 
-let
-  controllerBridge = pkgs.callPackage ../../pkgs/controller-bridge { };
-  controllerBridgeHost = pkgs.writeShellApplication {
-    name = "controller-bridge-host";
-    runtimeInputs = [
-      pkgs.gawk
-      pkgs.iproute2
-    ];
-    text = ''
-      bind_ip="$(ip -o -4 addr show dev tailscale0 | awk '{ split($4, address, "/"); print address[1]; exit }')"
-      if [[ -z "$bind_ip" ]]; then
-        echo "No IPv4 address found on tailscale0" >&2
-        exit 1
-      fi
-
-      exec ${controllerBridge}/bin/controller-bridge host --bind "$bind_ip:45123"
-    '';
-  };
-in
 {
   hardware.display = {
     edid.modelines.headless60 = "154.00 1920 1960 1976 2080 1200 1203 1209 1235 +hsync -vsync";
@@ -51,28 +32,6 @@ in
         ];
       }
     ];
-  };
-
-  boot.kernelModules = [ "uhid" ];
-
-  systemd.services.controller-bridge = {
-    description = "Steam Controller bridge listener";
-    wantedBy = [ "multi-user.target" ];
-    wants = [
-      "network-online.target"
-      "tailscaled.service"
-    ];
-    after = [
-      "network-online.target"
-      "tailscaled.service"
-    ];
-    serviceConfig = {
-      User = "jonathan";
-      SupplementaryGroups = [ "input" ];
-      ExecStart = "${controllerBridgeHost}/bin/controller-bridge-host";
-      Restart = "on-failure";
-      RestartSec = "5s";
-    };
   };
 
   # HACK: Needed for Sunshine to start and stop the gamescope stream itself

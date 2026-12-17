@@ -15,6 +15,7 @@
     ./hardware-configuration.nix
     ../../modules/system/initrd-ssh-unlock.nix
     ./intel-a750.nix
+    ./controller-bridge.nix
     ./streaming.nix
     ./ollama.nix
     ../../modules/system/systemd-boot.nix
@@ -42,15 +43,6 @@
 
   # Use latest kernel.
   boot.kernelPackages = pkgs.linuxPackages_latest;
-
-  environment.systemPackages = [
-    (pkgs.callPackage ../../pkgs/controller-bridge { })
-  ];
-
-  services.udev.extraRules = ''
-    # Allow controller-bridge to create the virtual Steam Controller.
-    KERNEL=="uhid", SUBSYSTEM=="misc", MODE="0660", GROUP="input", TAG+="uaccess"
-  '';
 
   # Wired Ethernet for initrd SSH unlock.
   boot.initrd.availableKernelModules = [ "r8169" ];
