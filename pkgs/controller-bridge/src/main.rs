@@ -1,4 +1,8 @@
+#[allow(dead_code)]
+mod hidraw;
 mod protocol;
+#[allow(dead_code)]
+mod uhid;
 
 use std::net::SocketAddr;
 use std::path::PathBuf;
