@@ -62,8 +62,8 @@ impl Packet {
                 name,
             } => {
                 let name_bytes = name.as_bytes();
-                let name_len = u16::try_from(name_bytes.len())
-                    .context("device name exceeds u16 length")?;
+                let name_len =
+                    u16::try_from(name_bytes.len()).context("device name exceeds u16 length")?;
                 let desc_len = u32::try_from(descriptor.len())
                     .context("report descriptor exceeds u32 length")?;
 

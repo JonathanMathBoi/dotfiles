@@ -231,7 +231,10 @@ pub fn grab_child_evdev(hidraw_path: &Path) -> Vec<File> {
                         ev_path.display()
                     );
                 } else {
-                    eprintln!("[client] grabbed {} (lizard mode suppressed)", ev_path.display());
+                    eprintln!(
+                        "[client] grabbed {} (lizard mode suppressed)",
+                        ev_path.display()
+                    );
                     grabbed.push(file);
                 }
             }

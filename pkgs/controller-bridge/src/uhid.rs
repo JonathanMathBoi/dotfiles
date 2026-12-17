@@ -141,8 +141,14 @@ pub enum KernelEvent {
     Stop,
     Open,
     Close,
-    Output { data: Vec<u8> },
-    GetReport { id: u32, rnum: u8, rtype: u8 },
+    Output {
+        data: Vec<u8>,
+    },
+    GetReport {
+        id: u32,
+        rnum: u8,
+        rtype: u8,
+    },
     SetReport {
         id: u32,
         rnum: u8,
