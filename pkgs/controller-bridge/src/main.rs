@@ -30,9 +30,9 @@ enum Command {
     },
     /// Run on the client laptop to forward a local /dev/hidraw* controller
     Client {
-        /// Host IP:PORT to connect to
+        /// Hostname or IP:PORT to connect to (e.g. forest:45123)
         #[arg(long)]
-        connect: SocketAddr,
+        connect: String,
 
         /// Explicit /dev/hidrawX device path (auto-discovers Valve VID 0x28de if omitted)
         #[arg(long)]

@@ -1,11 +1,11 @@
-use std::net::{Shutdown, SocketAddr, TcpStream};
+use std::net::{Shutdown, SocketAddr, TcpStream, ToSocketAddrs};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use anyhow::{Context, Result};
+use anyhow::{bail, ensure, Context, Result};
 
 use crate::hidraw::{self, HID_MAX_BUFFER_SIZE};
 use crate::protocol::Packet;
@@ -15,9 +15,9 @@ const HIDRAW_POLL_MS: i32 = 200;
 const MAX_RECONNECT_MS: u64 = 10_000;
 const HEALTHY_SESSION_THRESHOLD: Duration = Duration::from_secs(5);
 
-pub fn run(connect: SocketAddr, device: Option<PathBuf>, reconnect_ms: u64) -> Result<()> {
+pub fn run(connect: String, device: Option<PathBuf>, reconnect_ms: u64) -> Result<()> {
     if reconnect_ms == 0 {
-        return run_session(connect, device.as_deref());
+        return run_session(&connect, device.as_deref());
     }
 
     let base_delay = reconnect_ms.max(100);
@@ -25,7 +25,7 @@ pub fn run(connect: SocketAddr, device: Option<PathBuf>, reconnect_ms: u64) -> R
 
     loop {
         let started = Instant::now();
-        match run_session(connect, device.as_deref()) {
+        match run_session(&connect, device.as_deref()) {
             Ok(()) => {
                 eprintln!("[client] session ended cleanly");
                 delay_ms = base_delay;
@@ -44,7 +44,7 @@ pub fn run(connect: SocketAddr, device: Option<PathBuf>, reconnect_ms: u64) -> R
     }
 }
 
-fn run_session(connect: SocketAddr, device: Option<&Path>) -> Result<()> {
+fn run_session(connect: &str, device: Option<&Path>) -> Result<()> {
     let dev_path = match device {
         Some(p) => p.to_path_buf(),
         None => hidraw::discover_valve_hidraw()?,
@@ -63,8 +63,7 @@ fn run_session(connect: SocketAddr, device: Option<&Path>) -> Result<()> {
         info.descriptor.len()
     );
 
-    let mut tcp_reader = TcpStream::connect_timeout(&connect, CONNECT_TIMEOUT)
-        .with_context(|| format!("failed to connect to {connect}"))?;
+    let mut tcp_reader = connect_tcp(connect)?;
     tcp_reader
         .set_nodelay(true)
         .context("failed to set TCP_NODELAY")?;
@@ -179,4 +178,50 @@ fn run_session(connect: SocketAddr, device: Option<&Path>) -> Result<()> {
     let _ = hid_thread.join();
 
     loop_result
+}
+
+fn resolve_endpoint(endpoint: &str) -> Result<Vec<SocketAddr>> {
+    let addresses: Vec<_> = endpoint
+        .to_socket_addrs()
+        .with_context(|| format!("failed to resolve client endpoint {endpoint:?}"))?
+        .collect();
+    ensure!(
+        !addresses.is_empty(),
+        "client endpoint {endpoint:?} resolved to no addresses"
+    );
+    Ok(addresses)
+}
+
+fn connect_tcp(endpoint: &str) -> Result<TcpStream> {
+    let addresses = resolve_endpoint(endpoint)?;
+    let mut last_error = None;
+
+    for address in addresses {
+        match TcpStream::connect_timeout(&address, CONNECT_TIMEOUT) {
+            Ok(stream) => return Ok(stream),
+            Err(err) => last_error = Some(err),
+        }
+    }
+
+    match last_error {
+        Some(err) => Err(err).with_context(|| format!("failed to connect to {endpoint}")),
+        None => bail!("client endpoint {endpoint:?} resolved to no addresses"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn resolves_hostname_and_port() {
+        let addresses = resolve_endpoint("localhost:45123").unwrap();
+        assert!(!addresses.is_empty());
+        assert!(addresses.iter().all(|address| address.port() == 45123));
+    }
+
+    #[test]
+    fn rejects_endpoint_without_port() {
+        assert!(resolve_endpoint("forest").is_err());
+    }
 }
