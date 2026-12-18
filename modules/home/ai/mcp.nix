@@ -37,6 +37,9 @@ in
         nixos-lookup = {
           command = "${pkgs.mcp-nixos}/bin/mcp-nixos";
         };
+        openrouter = {
+          url = "https://mcp.openrouter.ai/mcp";
+        };
       };
     };
   };
